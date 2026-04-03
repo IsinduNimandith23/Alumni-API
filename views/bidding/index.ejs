@@ -1,0 +1,81 @@
+<h1>Bidding System</h1>
+
+<p>
+  <strong>Tomorrow's slot:</strong>
+  <%= new Date(tomorrow).toDateString() %>
+</p>
+
+<p>
+  <strong>Monthly status:</strong>
+  Used <%= monthlyStatus.used %> of <%= monthlyStatus.limit %>,
+  Remaining <%= monthlyStatus.remaining %>
+</p>
+
+<% if (errors && errors.length) { %>
+  <div class="flash error">
+    <ul>
+      <% errors.forEach(error => { %>
+        <li><%= error.msg %></li>
+      <% }) %>
+    </ul>
+  </div>
+<% } %>
+
+<hr>
+
+<% if (!myBid || myBid.status === "cancelled") { %>
+  <h2>Place Bid</h2>
+  <form action="/bidding/place" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div>
+      <label for="amount">Bid Amount (£)</label>
+      <input type="number" step="0.01" min="0.01" name="amount" id="amount" required>
+    </div>
+    <button type="submit">Place Bid</button>
+  </form>
+<% } else { %>
+  <h2>My Current Bid</h2>
+  <p><strong>Your bid amount:</strong> £<%= myBid.amount.toFixed(2) %></p>
+  <p>
+    <strong>Status:</strong>
+    <% if (myBid.status === "winning") { %>
+      Currently winning
+    <% } else if (myBid.status === "outbid") { %>
+      Currently not winning
+    <% } else { %>
+      <%= myBid.status %>
+    <% } %>
+  </p>
+
+  <h3>Increase Bid</h3>
+  <form action="/bidding/<%= myBid._id %>/increase" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div>
+      <label for="amount">New Bid Amount (£)</label>
+      <input type="number" step="0.01" min="0.01" name="amount" id="amount" required>
+    </div>
+    <button type="submit">Increase Bid</button>
+  </form>
+
+  <form action="/bidding/<%= myBid._id %>/cancel" method="POST" style="margin-top:1rem;">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button type="submit">Cancel Bid</button>
+  </form>
+<% } %>
+
+<hr>
+
+<h2>Bid History</h2>
+<% if (bidHistory.length) { %>
+  <ul>
+    <% bidHistory.forEach(bid => { %>
+      <li>
+        <strong>Date:</strong> <%= new Date(bid.bidDate).toDateString() %> |
+        <strong>Amount:</strong> £<%= bid.amount.toFixed(2) %> |
+        <strong>Status:</strong> <%= bid.status %>
+      </li>
+    <% }) %>
+  </ul>
+<% } else { %>
+  <p>No bids yet.</p>
+<% } %>

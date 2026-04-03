@@ -1,0 +1,22 @@
+<h1>API Usage Logs</h1>
+
+<% if (usageLogs.length) { %>
+  <ul>
+    <% usageLogs.forEach(log => { %>
+      <li>
+        <strong><%= log.method %></strong>
+        <code><%= log.endpoint %></code>
+        -
+        Status: <%= log.statusCode %>
+        -
+        Key: <%= log.apiKeyId?.name || "Unknown" %>
+        -
+        Time: <%= new Date(log.usedAt).toLocaleString() %>
+      </li>
+    <% }) %>
+  </ul>
+<% } else { %>
+  <p>No usage logs yet.</p>
+<% } %>
+
+<p><a href="/developer/api-keys">Back to API Keys</a></p>

@@ -1,0 +1,170 @@
+<h1>Edit Profile</h1>
+
+<% if (errors && errors.length) { %>
+  <div class="flash error">
+    <ul>
+      <% errors.forEach(error => { %>
+        <li><%= error.msg %></li>
+      <% }) %>
+    </ul>
+  </div>
+<% } %>
+
+<h2>Upload Profile Image</h2>
+<form action="/profile/upload-image" method="POST" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div>
+    <label for="profileImage">Choose Image</label>
+    <input type="file" id="profileImage" name="profileImage" accept="image/*" required>
+  </div>
+  <button type="submit">Upload Image</button>
+</form>
+
+<hr>
+
+<h2>Basic Profile</h2>
+<form action="/profile/edit" method="POST">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div>
+    <label for="bio">Biography</label>
+    <textarea id="bio" name="bio" rows="5"><%= oldInput?.bio ?? profile.bio ?? "" %></textarea>
+  </div>
+
+  <div>
+    <label for="linkedinUrl">LinkedIn URL</label>
+    <input
+      type="url"
+      id="linkedinUrl"
+      name="linkedinUrl"
+      value="<%= oldInput?.linkedinUrl ?? profile.linkedinUrl ?? '' %>"
+    />
+  </div>
+
+  <button type="submit">Save Profile</button>
+</form>
+
+<hr>
+
+<h2>Add Degree</h2>
+<form action="/profile/degrees" method="POST">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div>
+    <label>Degree Title</label>
+    <input type="text" name="title" required>
+  </div>
+  <div>
+    <label>University Name</label>
+    <input type="text" name="universityName" required>
+  </div>
+  <div>
+    <label>Official URL</label>
+    <input type="url" name="officialUrl" required>
+  </div>
+  <div>
+    <label>Completion Date</label>
+    <input type="date" name="completionDate" required>
+  </div>
+  <button type="submit">Add Degree</button>
+</form>
+
+<hr>
+
+<h2>Add Certification</h2>
+<form action="/profile/certifications" method="POST">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div>
+    <label>Certification Title</label>
+    <input type="text" name="title" required>
+  </div>
+  <div>
+    <label>Provider</label>
+    <input type="text" name="provider" required>
+  </div>
+  <div>
+    <label>Official URL</label>
+    <input type="url" name="officialUrl" required>
+  </div>
+  <div>
+    <label>Completion Date</label>
+    <input type="date" name="completionDate" required>
+  </div>
+  <button type="submit">Add Certification</button>
+</form>
+
+<hr>
+
+<h2>Add Licence</h2>
+<form action="/profile/licences" method="POST">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div>
+    <label>Licence Title</label>
+    <input type="text" name="title" required>
+  </div>
+  <div>
+    <label>Awarding Body</label>
+    <input type="text" name="awardingBody" required>
+  </div>
+  <div>
+    <label>Official URL</label>
+    <input type="url" name="officialUrl" required>
+  </div>
+  <div>
+    <label>Completion Date</label>
+    <input type="date" name="completionDate" required>
+  </div>
+  <button type="submit">Add Licence</button>
+</form>
+
+<hr>
+
+<h2>Add Course</h2>
+<form action="/profile/courses" method="POST">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div>
+    <label>Course Title</label>
+    <input type="text" name="title" required>
+  </div>
+  <div>
+    <label>Provider</label>
+    <input type="text" name="provider" required>
+  </div>
+  <div>
+    <label>Official URL</label>
+    <input type="url" name="officialUrl" required>
+  </div>
+  <div>
+    <label>Completion Date</label>
+    <input type="date" name="completionDate" required>
+  </div>
+  <button type="submit">Add Course</button>
+</form>
+
+<hr>
+
+<h2>Add Employment</h2>
+<form action="/profile/employment" method="POST">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div>
+    <label>Company Name</label>
+    <input type="text" name="companyName" required>
+  </div>
+  <div>
+    <label>Job Title</label>
+    <input type="text" name="jobTitle" required>
+  </div>
+  <div>
+    <label>Start Date</label>
+    <input type="date" name="startDate" required>
+  </div>
+  <div>
+    <label>End Date</label>
+    <input type="date" name="endDate">
+  </div>
+  <div>
+    <label>Description</label>
+    <textarea name="description" rows="4"></textarea>
+  </div>
+  <button type="submit">Add Employment</button>
+</form>
+
+<p><a href="/profile">Back to Profile</a></p>

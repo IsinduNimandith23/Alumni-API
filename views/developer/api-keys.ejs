@@ -1,0 +1,56 @@
+<h1>Manage API Keys</h1>
+
+<% if (errors && errors.length) { %>
+  <div class="flash error">
+    <ul>
+      <% errors.forEach(error => { %>
+        <li><%= error.msg %></li>
+      <% }) %>
+    </ul>
+  </div>
+<% } %>
+
+<% if (generatedKey) { %>
+  <div class="flash success">
+    <p><strong>New API key generated:</strong></p>
+    <code><%= generatedKey %></code>
+    <p>Copy and store this now. You will not be able to see it again.</p>
+  </div>
+<% } %>
+
+<h2>Create New API Key</h2>
+<form action="/developer/api-keys" method="POST">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div>
+    <label for="name">Key Name</label>
+    <input type="text" id="name" name="name" value="<%= oldInput?.name || '' %>" required>
+  </div>
+  <button type="submit">Generate API Key</button>
+</form>
+
+<hr>
+
+<h2>Existing Keys</h2>
+<% if (apiKeys.length) { %>
+  <ul>
+    <% apiKeys.forEach(key => { %>
+      <li>
+        <strong><%= key.name %></strong>
+        - Prefix: <code><%= key.keyPrefix %></code>
+        - Revoked: <%= key.isRevoked ? "Yes" : "No" %>
+        - Created: <%= new Date(key.createdAt).toDateString() %>
+
+        <% if (!key.isRevoked) { %>
+          <form action="/developer/api-keys/<%= key._id %>/revoke" method="POST" style="display:inline;">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit">Revoke</button>
+          </form>
+        <% } %>
+      </li>
+    <% }) %>
+  </ul>
+<% } else { %>
+  <p>No API keys created yet.</p>
+<% } %>
+
+<p><a href="/developer/usage-logs">View Usage Logs</a></p>
