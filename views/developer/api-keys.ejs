@@ -1,56 +1,73 @@
-<h1>Manage API Keys</h1>
+<div class="api-keys-page">
+  <section class="api-keys-hero">
+    <div>
+      <p class="api-keys-kicker">Developer Console</p>
+      <h1>Manage API Keys</h1>
+      <p>Create, track, and revoke access keys for your integrations.</p>
+    </div>
+    <a href="/developer/usage-logs" class="api-keys-link">View Usage Logs</a>
+  </section>
 
-<% if (errors && errors.length) { %>
-  <div class="flash error">
-    <ul>
-      <% errors.forEach(error => { %>
-        <li><%= error.msg %></li>
-      <% }) %>
-    </ul>
-  </div>
-<% } %>
+  <% if (errors && errors.length) { %>
+    <div class="flash error api-keys-alert">
+      <ul>
+        <% errors.forEach(error => { %>
+          <li><%= error.msg %></li>
+        <% }) %>
+      </ul>
+    </div>
+  <% } %>
 
-<% if (generatedKey) { %>
-  <div class="flash success">
-    <p><strong>New API key generated:</strong></p>
-    <code><%= generatedKey %></code>
-    <p>Copy and store this now. You will not be able to see it again.</p>
-  </div>
-<% } %>
+  <% if (generatedKey) { %>
+    <div class="flash success api-keys-alert api-keys-generated-box">
+      <p><strong>New API key generated:</strong></p>
+      <code><%= generatedKey %></code>
+      <p>Copy and store this now. You will not be able to see it again.</p>
+    </div>
+  <% } %>
 
-<h2>Create New API Key</h2>
-<form action="/developer/api-keys" method="POST">
-  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <div>
-    <label for="name">Key Name</label>
-    <input type="text" id="name" name="name" value="<%= oldInput?.name || '' %>" required>
-  </div>
-  <button type="submit">Generate API Key</button>
-</form>
+  <section class="api-keys-card">
+    <h2>Create New API Key</h2>
+    <form action="/developer/api-keys" method="POST" class="api-keys-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div>
+        <label for="name">Key Name</label>
+        <input type="text" id="name" name="name" value="<%= oldInput?.name || '' %>" required>
+      </div>
+      <button type="submit">Generate API Key</button>
+    </form>
+  </section>
 
-<hr>
-
-<h2>Existing Keys</h2>
-<% if (apiKeys.length) { %>
-  <ul>
-    <% apiKeys.forEach(key => { %>
-      <li>
-        <strong><%= key.name %></strong>
-        - Prefix: <code><%= key.keyPrefix %></code>
-        - Revoked: <%= key.isRevoked ? "Yes" : "No" %>
-        - Created: <%= new Date(key.createdAt).toDateString() %>
-
-        <% if (!key.isRevoked) { %>
-          <form action="/developer/api-keys/<%= key._id %>/revoke" method="POST" style="display:inline;">
-            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-            <button type="submit">Revoke</button>
-          </form>
-        <% } %>
-      </li>
-    <% }) %>
-  </ul>
-<% } else { %>
-  <p>No API keys created yet.</p>
-<% } %>
-
-<p><a href="/developer/usage-logs">View Usage Logs</a></p>
+  <section class="api-keys-card">
+    <div class="api-keys-head-row">
+      <h2>Existing Keys</h2>
+      <span class="count-pill"><%= apiKeys.length %></span>
+    </div>
+    <% if (apiKeys.length) { %>
+      <ul class="api-keys-list">
+        <% apiKeys.forEach(key => { %>
+          <li class="api-keys-item">
+            <div class="api-keys-item-main">
+              <strong><%= key.name %></strong>
+              <span>Prefix: <code><%= key.keyPrefix %></code></span>
+              <span>Created: <%= new Date(key.createdAt).toDateString() %></span>
+            </div>
+            <div class="api-keys-item-actions">
+              <span class="api-keys-status <%= key.isRevoked ? 'revoked' : 'active' %>">
+                <%= key.isRevoked ? "Revoked" : "Active" %>
+              </span>
+              <% if (!key.isRevoked) { %>
+                <form action="/developer/api-keys/<%= key._id %>/revoke" method="POST">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button type="submit" class="api-keys-revoke-btn">Revoke</button>
+                </form>
+              <% } %>
+            </div>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <p class="api-keys-empty">No API keys created yet.</p>
+    <% } %>
+  </section>
+</div>

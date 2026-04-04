@@ -1,40 +1,60 @@
-<h1>Welcome to the Alumni Influencer Platform</h1>
-
-<p>This platform allows alumni to build profiles, participate in bidding, and expose data to approved API clients.</p>
-
-<hr>
-
-<h2>Featured Alumnus of the Day</h2>
-
-<% if (featuredProfile && featuredProfile.userId) { %>
-  <% if (featuredProfile.profileImage) { %>
-    <div>
-      <img
-        src="<%= featuredProfile.profileImage %>"
-        alt="Featured Profile Image"
-        style="max-width: 200px; border-radius: 10px;"
-      >
+<div class="home-page">
+  <section class="home-hero">
+    <div class="home-hero-text">
+      <p class="home-kicker">Alumni Influencer Platform</p>
+      <h1>Welcome back</h1>
+      <p>
+        Build your profile, participate in daily bidding, and share verified data with approved API clients.
+      </p>
+      <div class="home-quick-links">
+        <a href="/profile" class="home-chip">Profile</a>
+        <a href="/bidding" class="home-chip">Bidding</a>
+        <a href="/developer/api-keys" class="home-chip">API Keys</a>
+      </div>
     </div>
+    <div class="home-hero-glow" aria-hidden="true"></div>
+  </section>
+
+  <section class="featured-card">
+    <div class="featured-head">
+      <h2>Featured Alumnus of the Day</h2>
+      <span class="featured-badge">Spotlight</span>
+    </div>
+
+    <% if (featuredProfile && featuredProfile.userId) { %>
+      <div class="featured-body">
+        <div class="featured-image-wrap">
+          <% if (featuredProfile.profileImage) { %>
+            <img src="<%= featuredProfile.profileImage %>" alt="Featured Profile Image" class="featured-image">
+          <% } else { %>
+            <div class="featured-image-placeholder">No Image</div>
+          <% } %>
+        </div>
+
+        <div class="featured-content">
+          <p class="featured-name"><span>Name:</span> <%= featuredProfile.userId.fullName %></p>
+          <p class="featured-bio"><span>Bio:</span> <%= featuredProfile.bio || "No biography added yet." %></p>
+
+          <% if (featuredProfile.linkedinUrl) { %>
+            <p class="featured-linkedin">
+              <span>LinkedIn:</span>
+              <a href="<%= featuredProfile.linkedinUrl %>" target="_blank" rel="noopener noreferrer">View Profile</a>
+            </p>
+          <% } %>
+        </div>
+      </div>
+    <% } else { %>
+      <p class="home-empty">No featured alumnus has been selected yet.</p>
+    <% } %>
+  </section>
+
+  <% if (currentUser) { %>
+    <section class="dev-action-card">
+      <h3>Development Test Action</h3>
+      <form action="/run-winner-selection" method="POST" class="dev-action-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="dev-action-btn">Run Winner Selection Now</button>
+      </form>
+    </section>
   <% } %>
-
-  <p><strong>Name:</strong> <%= featuredProfile.userId.fullName %></p>
-  <p><strong>Bio:</strong> <%= featuredProfile.bio || "No biography added yet." %></p>
-
-  <% if (featuredProfile.linkedinUrl) { %>
-    <p>
-      <strong>LinkedIn:</strong>
-      <a href="<%= featuredProfile.linkedinUrl %>" target="_blank">View Profile</a>
-    </p>
-  <% } %>
-<% } else { %>
-  <p>No featured alumnus has been selected yet.</p>
-<% } %>
-
-<% if (currentUser) { %>
-  <hr>
-  <h3>Development Test Action</h3>
-  <form action="/run-winner-selection" method="POST">
-    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-    <button type="submit">Run Winner Selection Now</button>
-  </form>
-<% } %>
+</div>

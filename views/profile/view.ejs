@@ -1,176 +1,188 @@
-<h1>My Profile</h1>
+<div class="profile-page">
+  <section class="profile-hero">
+    <div class="profile-hero-content">
+      <h1>My Profile</h1>
 
-<p><strong>Bio:</strong> <%= profile.bio || "Not added yet" %></p>
-<p>
-  <strong>LinkedIn:</strong>
-  <% if (profile.linkedinUrl) { %>
-    <a href="<%= profile.linkedinUrl %>" target="_blank">View LinkedIn</a>
-  <% } else { %>
-    Not added yet
-  <% } %>
-</p>
+      <div class="profile-meta">
+        <p><strong>Bio:</strong> <%= profile.bio || "Not added yet" %></p>
+        <p>
+          <strong>LinkedIn:</strong>
+          <% if (profile.linkedinUrl) { %>
+            <a href="<%= profile.linkedinUrl %>" target="_blank" rel="noopener noreferrer">View LinkedIn</a>
+          <% } else { %>
+            Not added yet
+          <% } %>
+        </p>
+      </div>
 
-<p><a href="/profile/edit">Edit Profile</a></p>
+      <a href="/profile/edit" class="profile-edit-link">Edit Profile</a>
+    </div>
 
-<hr>
+    <% if (profile.profileImage) { %>
+      <div class="profile-image-wrap">
+        <img src="<%= profile.profileImage %>" alt="Profile Image" class="profile-image">
+      </div>
+    <% } %>
+  </section>
 
-<% if (profile.profileImage) { %>
-  <div>
-    <img src="<%= profile.profileImage %>" alt="Profile Image" style="max-width: 200px; border-radius: 10px;">
-  </div>
-<% } %>
+  <section class="profile-section">
+    <div class="profile-section-head">
+      <h2>Degrees</h2>
+      <span class="count-pill"><%= degrees.length %></span>
+    </div>
+    <% if (degrees.length) { %>
+      <ul class="profile-item-list">
+        <% degrees.forEach(item => { %>
+          <li class="profile-item-card">
+            <form action="/profile/degrees/<%= item._id %>/update" method="POST" class="item-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div class="item-grid item-grid-four">
+                <input type="text" name="title" value="<%= item.title %>" required>
+                <input type="text" name="universityName" value="<%= item.universityName %>" required>
+                <input type="url" name="officialUrl" value="<%= item.officialUrl %>" required>
+                <input type="date" name="completionDate" value="<%= new Date(item.completionDate).toISOString().split('T')[0] %>" required>
+              </div>
+              <button type="submit" class="item-update-btn">Update</button>
+            </form>
 
-<h2>Degrees</h2>
-<% if (degrees.length) { %>
-  <ul>
-    <% degrees.forEach(item => { %>
-      <li>
-  <form action="/profile/degrees/<%= item._id %>/update" method="POST">
-    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-    <input type="text" name="title" value="<%= item.title %>" required>
-    <input type="text" name="universityName" value="<%= item.universityName %>" required>
-    <input type="url" name="officialUrl" value="<%= item.officialUrl %>" required>
-    <input
-      type="date"
-      name="completionDate"
-      value="<%= new Date(item.completionDate).toISOString().split('T')[0] %>"
-      required
-    >
-    <button type="submit">Update</button>
-  </form>
+            <form action="/profile/degrees/<%= item._id %>/delete" method="POST" class="item-delete-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="item-delete-btn">Delete</button>
+            </form>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <p class="empty-state">No degrees added yet.</p>
+    <% } %>
+  </section>
 
-  <form action="/profile/degrees/<%= item._id %>/delete" method="POST" style="margin-top: 0.5rem;">
-    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-    <button type="submit">Delete</button>
-  </form>
-</li>
-    <% }) %>
-  </ul>
-<% } else { %>
-  <p>No degrees added yet.</p>
-<% } %>
+  <section class="profile-section">
+    <div class="profile-section-head">
+      <h2>Certifications</h2>
+      <span class="count-pill"><%= certifications.length %></span>
+    </div>
+    <% if (certifications.length) { %>
+      <ul class="profile-item-list">
+        <% certifications.forEach(item => { %>
+          <li class="profile-item-card">
+            <form action="/profile/certifications/<%= item._id %>/update" method="POST" class="item-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div class="item-grid item-grid-four">
+                <input type="text" name="title" value="<%= item.title %>" required>
+                <input type="text" name="provider" value="<%= item.provider %>" required>
+                <input type="url" name="officialUrl" value="<%= item.officialUrl %>" required>
+                <input type="date" name="completionDate" value="<%= new Date(item.completionDate).toISOString().split('T')[0] %>" required>
+              </div>
+              <button type="submit" class="item-update-btn">Update</button>
+            </form>
 
-<h2>Certifications</h2>
-<% if (certifications.length) { %>
-  <ul>
-    <% certifications.forEach(item => { %>
-      <li>
-        <form action="/profile/certifications/<%= item._id %>/update" method="POST">
-          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-          <input type="text" name="title" value="<%= item.title %>" required>
-          <input type="text" name="provider" value="<%= item.provider %>" required>
-          <input type="url" name="officialUrl" value="<%= item.officialUrl %>" required>
-          <input
-            type="date"
-            name="completionDate"
-            value="<%= new Date(item.completionDate).toISOString().split('T')[0] %>"
-            required
-          >
-          <button type="submit">Update</button>
-        </form>
+            <form action="/profile/certifications/<%= item._id %>/delete" method="POST" class="item-delete-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="item-delete-btn">Delete</button>
+            </form>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <p class="empty-state">No certifications added yet.</p>
+    <% } %>
+  </section>
 
-        <form action="/profile/certifications/<%= item._id %>/delete" method="POST" style="margin-top: 0.5rem;">
-          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-          <button type="submit">Delete</button>
-        </form>
-      </li>
-    <% }) %>
-  </ul>
-<% } else { %>
-  <p>No certifications added yet.</p>
-<% } %>
+  <section class="profile-section">
+    <div class="profile-section-head">
+      <h2>Licences</h2>
+      <span class="count-pill"><%= licences.length %></span>
+    </div>
+    <% if (licences.length) { %>
+      <ul class="profile-item-list">
+        <% licences.forEach(item => { %>
+          <li class="profile-item-card">
+            <form action="/profile/licences/<%= item._id %>/update" method="POST" class="item-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div class="item-grid item-grid-four">
+                <input type="text" name="title" value="<%= item.title %>" required>
+                <input type="text" name="awardingBody" value="<%= item.awardingBody %>" required>
+                <input type="url" name="officialUrl" value="<%= item.officialUrl %>" required>
+                <input type="date" name="completionDate" value="<%= new Date(item.completionDate).toISOString().split('T')[0] %>" required>
+              </div>
+              <button type="submit" class="item-update-btn">Update</button>
+            </form>
 
-<h2>Licences</h2>
-<% if (licences.length) { %>
-  <ul>
-    <% licences.forEach(item => { %>
-      <li>
-        <form action="/profile/licences/<%= item._id %>/update" method="POST">
-          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-          <input type="text" name="title" value="<%= item.title %>" required>
-          <input type="text" name="awardingBody" value="<%= item.awardingBody %>" required>
-          <input type="url" name="officialUrl" value="<%= item.officialUrl %>" required>
-          <input
-            type="date"
-            name="completionDate"
-            value="<%= new Date(item.completionDate).toISOString().split('T')[0] %>"
-            required
-          >
-          <button type="submit">Update</button>
-        </form>
+            <form action="/profile/licences/<%= item._id %>/delete" method="POST" class="item-delete-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="item-delete-btn">Delete</button>
+            </form>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <p class="empty-state">No licences added yet.</p>
+    <% } %>
+  </section>
 
-        <form action="/profile/licences/<%= item._id %>/delete" method="POST" style="margin-top: 0.5rem;">
-          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-          <button type="submit">Delete</button>
-        </form>
-      </li>
-    <% }) %>
-  </ul>
-<% } else { %>
-  <p>No licences added yet.</p>
-<% } %>
+  <section class="profile-section">
+    <div class="profile-section-head">
+      <h2>Courses</h2>
+      <span class="count-pill"><%= courses.length %></span>
+    </div>
+    <% if (courses.length) { %>
+      <ul class="profile-item-list">
+        <% courses.forEach(item => { %>
+          <li class="profile-item-card">
+            <form action="/profile/courses/<%= item._id %>/update" method="POST" class="item-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div class="item-grid item-grid-four">
+                <input type="text" name="title" value="<%= item.title %>" required>
+                <input type="text" name="provider" value="<%= item.provider %>" required>
+                <input type="url" name="officialUrl" value="<%= item.officialUrl %>" required>
+                <input type="date" name="completionDate" value="<%= new Date(item.completionDate).toISOString().split('T')[0] %>" required>
+              </div>
+              <button type="submit" class="item-update-btn">Update</button>
+            </form>
 
-<h2>Courses</h2>
-<% if (courses.length) { %>
-  <ul>
-    <% courses.forEach(item => { %>
-      <li>
-        <form action="/profile/courses/<%= item._id %>/update" method="POST">
-          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-          <input type="text" name="title" value="<%= item.title %>" required>
-          <input type="text" name="provider" value="<%= item.provider %>" required>
-          <input type="url" name="officialUrl" value="<%= item.officialUrl %>" required>
-          <input
-            type="date"
-            name="completionDate"
-            value="<%= new Date(item.completionDate).toISOString().split('T')[0] %>"
-            required
-          >
-          <button type="submit">Update</button>
-        </form>
+            <form action="/profile/courses/<%= item._id %>/delete" method="POST" class="item-delete-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="item-delete-btn">Delete</button>
+            </form>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <p class="empty-state">No courses added yet.</p>
+    <% } %>
+  </section>
 
-        <form action="/profile/courses/<%= item._id %>/delete" method="POST" style="margin-top: 0.5rem;">
-          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-          <button type="submit">Delete</button>
-        </form>
-      </li>
-    <% }) %>
-  </ul>
-<% } else { %>
-  <p>No courses added yet.</p>
-<% } %>
+  <section class="profile-section">
+    <div class="profile-section-head">
+      <h2>Employment History</h2>
+      <span class="count-pill"><%= employmentHistory.length %></span>
+    </div>
+    <% if (employmentHistory.length) { %>
+      <ul class="profile-item-list">
+        <% employmentHistory.forEach(item => { %>
+          <li class="profile-item-card">
+            <form action="/profile/employment/<%= item._id %>/update" method="POST" class="item-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div class="item-grid item-grid-four">
+                <input type="text" name="jobTitle" value="<%= item.jobTitle %>" required>
+                <input type="text" name="companyName" value="<%= item.companyName %>" required>
+                <input type="date" name="startDate" value="<%= new Date(item.startDate).toISOString().split('T')[0] %>" required>
+                <input type="date" name="endDate" value="<%= item.endDate ? new Date(item.endDate).toISOString().split('T')[0] : '' %>">
+              </div>
+              <textarea name="description" rows="2" placeholder="Description"><%= item.description || "" %></textarea>
+              <button type="submit" class="item-update-btn">Update</button>
+            </form>
 
-<h2>Employment History</h2>
-<% if (employmentHistory.length) { %>
-  <ul>
-    <% employmentHistory.forEach(item => { %>
-      <li>
-        <form action="/profile/employment/<%= item._id %>/update" method="POST">
-          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-          <input type="text" name="jobTitle" value="<%= item.jobTitle %>" required>
-          <input type="text" name="companyName" value="<%= item.companyName %>" required>
-          <input
-            type="date"
-            name="startDate"
-            value="<%= new Date(item.startDate).toISOString().split('T')[0] %>"
-            required
-          >
-          <input
-            type="date"
-            name="endDate"
-            value="<%= item.endDate ? new Date(item.endDate).toISOString().split('T')[0] : '' %>"
-          >
-          <textarea name="description" rows="2" placeholder="Description"><%= item.description || "" %></textarea>
-          <button type="submit">Update</button>
-        </form>
-
-        <form action="/profile/employment/<%= item._id %>/delete" method="POST" style="margin-top: 0.5rem;">
-          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-          <button type="submit">Delete</button>
-        </form>
-      </li>
-    <% }) %>
-  </ul>
-<% } else { %>
-  <p>No employment history added yet.</p>
-<% } %>
+            <form action="/profile/employment/<%= item._id %>/delete" method="POST" class="item-delete-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="item-delete-btn">Delete</button>
+            </form>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <p class="empty-state">No employment history added yet.</p>
+    <% } %>
+  </section>
+</div>

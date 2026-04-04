@@ -1,7 +1,7 @@
-<nav>
-  <h2>Alumni Influencer Platform</h2>
+<nav class="navbar">
+  <h2 class="navbar-brand">Alumni Influencer Platform</h2>
 
-  <div>
+  <div class="navbar-links">
     <a href="/">Home</a>
 
     <% if (!currentUser) { %>
@@ -12,10 +12,10 @@
       <a href="/bidding">Bidding</a>
       <a href="/developer/api-keys">API Keys</a>
       <a href="/api-docs" target="_blank">API Docs</a>
-      <span>Welcome, <%= currentUser.fullName %></span>
-      <form action="/logout" method="POST" style="display:inline;">
+      <span class="navbar-welcome">Welcome, <%= currentUser.fullName %></span>
+      <form action="/logout" method="POST" class="navbar-logout-form">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-        <button type="submit">Logout</button>
+        <button type="submit" class="navbar-logout-btn">Logout</button>
       </form>
     <% } %>
   </div>

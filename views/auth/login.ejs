@@ -1,41 +1,48 @@
-<h1>Login</h1>
+<div class="auth-page">
+  <section class="auth-hero">
+    <p class="auth-kicker">Welcome Back</p>
+    <h1>Login</h1>
+    <p>Access your alumni dashboard and keep your profile up to date.</p>
+  </section>
 
-<% if (errors && errors.length) { %>
-  <div class="flash error">
-    <ul>
-      <% errors.forEach(error => { %>
-        <li><%= error.msg %></li>
-      <% }) %>
-    </ul>
-  </div>
-<% } %>
+  <section class="auth-card">
+    <% if (errors && errors.length) { %>
+      <div class="flash error auth-alert">
+        <ul>
+          <% errors.forEach(error => { %>
+            <li><%= error.msg %></li>
+          <% }) %>
+        </ul>
+      </div>
+    <% } %>
 
-<form action="/login" method="POST">
-  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <div>
-    <label for="email">Email</label>
-    <input
-      type="email"
-      id="email"
-      name="email"
-      value="<%= oldInput?.email || '' %>"
-      required
-    />
-  </div>
+    <form action="/login" method="POST" class="auth-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div>
+        <label for="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          value="<%= oldInput?.email || '' %>"
+          required
+        />
+      </div>
 
-  <div>
-    <label for="password">Password</label>
-    <input
-      type="password"
-      id="password"
-      name="password"
-      required
-    />
-  </div>
+      <div>
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          required
+        />
+      </div>
 
-  <button type="submit">Login</button>
-</form>
+      <button type="submit">Login</button>
+    </form>
 
-<p><a href="/forgot-password">Forgot your password?</a></p>
-
-<p>Need an account? <a href="/register">Register</a></p>
+    <p class="auth-link-row"><a href="/forgot-password">Forgot your password?</a></p>
+    <p class="auth-link-row">Need an account? <a href="/register">Register</a></p>
+  </section>
+</div>

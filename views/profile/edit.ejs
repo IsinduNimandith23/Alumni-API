@@ -1,170 +1,198 @@
-<h1>Edit Profile</h1>
+<div class="profile-edit-page">
+  <section class="profile-edit-hero">
+    <div>
+      <p class="profile-edit-kicker">Profile Studio</p>
+      <h1>Edit Profile</h1>
+      <p class="profile-edit-subtitle">Keep your alumni profile sharp with a polished bio, links, and professional highlights.</p>
+    </div>
+    <a href="/profile" class="profile-edit-back-link">Back to Profile</a>
+  </section>
 
-<% if (errors && errors.length) { %>
-  <div class="flash error">
-    <ul>
-      <% errors.forEach(error => { %>
-        <li><%= error.msg %></li>
-      <% }) %>
-    </ul>
-  </div>
-<% } %>
+  <% if (errors && errors.length) { %>
+    <div class="flash error profile-edit-error-box">
+      <h3>We found a few issues:</h3>
+      <ul>
+        <% errors.forEach(error => { %>
+          <li><%= error.msg %></li>
+        <% }) %>
+      </ul>
+    </div>
+  <% } %>
 
-<h2>Upload Profile Image</h2>
-<form action="/profile/upload-image" method="POST" enctype="multipart/form-data">
-  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <div>
-    <label for="profileImage">Choose Image</label>
-    <input type="file" id="profileImage" name="profileImage" accept="image/*" required>
-  </div>
-  <button type="submit">Upload Image</button>
-</form>
+  <section class="profile-edit-grid">
+    <article class="profile-edit-card">
+      <div class="profile-edit-card-head">
+        <h2>Profile Image</h2>
+        <span>Step 1</span>
+      </div>
+      <form action="/profile/upload-image" method="POST" enctype="multipart/form-data" class="profile-edit-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div>
+          <label for="profileImage">Choose Image</label>
+          <input type="file" id="profileImage" name="profileImage" accept="image/*" required>
+        </div>
+        <button type="submit">Upload Image</button>
+      </form>
+    </article>
 
-<hr>
+    <article class="profile-edit-card">
+      <div class="profile-edit-card-head">
+        <h2>Basic Details</h2>
+        <span>Step 2</span>
+      </div>
+      <form action="/profile/edit" method="POST" class="profile-edit-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div>
+          <label for="bio">Biography</label>
+          <textarea id="bio" name="bio" rows="5"><%= oldInput?.bio ?? profile.bio ?? "" %></textarea>
+        </div>
+        <div>
+          <label for="linkedinUrl">LinkedIn URL</label>
+          <input
+            type="url"
+            id="linkedinUrl"
+            name="linkedinUrl"
+            value="<%= oldInput?.linkedinUrl ?? profile.linkedinUrl ?? '' %>"
+          />
+        </div>
+        <button type="submit">Save Profile</button>
+      </form>
+    </article>
+  </section>
 
-<h2>Basic Profile</h2>
-<form action="/profile/edit" method="POST">
-  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <div>
-    <label for="bio">Biography</label>
-    <textarea id="bio" name="bio" rows="5"><%= oldInput?.bio ?? profile.bio ?? "" %></textarea>
-  </div>
+  <section class="profile-edit-stack">
+    <article class="profile-edit-card">
+      <div class="profile-edit-card-head">
+        <h2>Add Degree</h2>
+      </div>
+      <form action="/profile/degrees" method="POST" class="profile-edit-form profile-edit-two-col">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div>
+          <label for="degreeTitle">Degree Title</label>
+          <input type="text" id="degreeTitle" name="title" required>
+        </div>
+        <div>
+          <label for="degreeUniversity">University Name</label>
+          <input type="text" id="degreeUniversity" name="universityName" required>
+        </div>
+        <div>
+          <label for="degreeUrl">Official URL</label>
+          <input type="url" id="degreeUrl" name="officialUrl" required>
+        </div>
+        <div>
+          <label for="degreeDate">Completion Date</label>
+          <input type="date" id="degreeDate" name="completionDate" required>
+        </div>
+        <button type="submit" class="profile-edit-full-btn">Add Degree</button>
+      </form>
+    </article>
 
-  <div>
-    <label for="linkedinUrl">LinkedIn URL</label>
-    <input
-      type="url"
-      id="linkedinUrl"
-      name="linkedinUrl"
-      value="<%= oldInput?.linkedinUrl ?? profile.linkedinUrl ?? '' %>"
-    />
-  </div>
+    <article class="profile-edit-card">
+      <div class="profile-edit-card-head">
+        <h2>Add Certification</h2>
+      </div>
+      <form action="/profile/certifications" method="POST" class="profile-edit-form profile-edit-two-col">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div>
+          <label for="certTitle">Certification Title</label>
+          <input type="text" id="certTitle" name="title" required>
+        </div>
+        <div>
+          <label for="certProvider">Provider</label>
+          <input type="text" id="certProvider" name="provider" required>
+        </div>
+        <div>
+          <label for="certUrl">Official URL</label>
+          <input type="url" id="certUrl" name="officialUrl" required>
+        </div>
+        <div>
+          <label for="certDate">Completion Date</label>
+          <input type="date" id="certDate" name="completionDate" required>
+        </div>
+        <button type="submit" class="profile-edit-full-btn">Add Certification</button>
+      </form>
+    </article>
 
-  <button type="submit">Save Profile</button>
-</form>
+    <article class="profile-edit-card">
+      <div class="profile-edit-card-head">
+        <h2>Add Licence</h2>
+      </div>
+      <form action="/profile/licences" method="POST" class="profile-edit-form profile-edit-two-col">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div>
+          <label for="licenceTitle">Licence Title</label>
+          <input type="text" id="licenceTitle" name="title" required>
+        </div>
+        <div>
+          <label for="licenceBody">Awarding Body</label>
+          <input type="text" id="licenceBody" name="awardingBody" required>
+        </div>
+        <div>
+          <label for="licenceUrl">Official URL</label>
+          <input type="url" id="licenceUrl" name="officialUrl" required>
+        </div>
+        <div>
+          <label for="licenceDate">Completion Date</label>
+          <input type="date" id="licenceDate" name="completionDate" required>
+        </div>
+        <button type="submit" class="profile-edit-full-btn">Add Licence</button>
+      </form>
+    </article>
 
-<hr>
+    <article class="profile-edit-card">
+      <div class="profile-edit-card-head">
+        <h2>Add Course</h2>
+      </div>
+      <form action="/profile/courses" method="POST" class="profile-edit-form profile-edit-two-col">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div>
+          <label for="courseTitle">Course Title</label>
+          <input type="text" id="courseTitle" name="title" required>
+        </div>
+        <div>
+          <label for="courseProvider">Provider</label>
+          <input type="text" id="courseProvider" name="provider" required>
+        </div>
+        <div>
+          <label for="courseUrl">Official URL</label>
+          <input type="url" id="courseUrl" name="officialUrl" required>
+        </div>
+        <div>
+          <label for="courseDate">Completion Date</label>
+          <input type="date" id="courseDate" name="completionDate" required>
+        </div>
+        <button type="submit" class="profile-edit-full-btn">Add Course</button>
+      </form>
+    </article>
 
-<h2>Add Degree</h2>
-<form action="/profile/degrees" method="POST">
-  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <div>
-    <label>Degree Title</label>
-    <input type="text" name="title" required>
-  </div>
-  <div>
-    <label>University Name</label>
-    <input type="text" name="universityName" required>
-  </div>
-  <div>
-    <label>Official URL</label>
-    <input type="url" name="officialUrl" required>
-  </div>
-  <div>
-    <label>Completion Date</label>
-    <input type="date" name="completionDate" required>
-  </div>
-  <button type="submit">Add Degree</button>
-</form>
-
-<hr>
-
-<h2>Add Certification</h2>
-<form action="/profile/certifications" method="POST">
-  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <div>
-    <label>Certification Title</label>
-    <input type="text" name="title" required>
-  </div>
-  <div>
-    <label>Provider</label>
-    <input type="text" name="provider" required>
-  </div>
-  <div>
-    <label>Official URL</label>
-    <input type="url" name="officialUrl" required>
-  </div>
-  <div>
-    <label>Completion Date</label>
-    <input type="date" name="completionDate" required>
-  </div>
-  <button type="submit">Add Certification</button>
-</form>
-
-<hr>
-
-<h2>Add Licence</h2>
-<form action="/profile/licences" method="POST">
-  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <div>
-    <label>Licence Title</label>
-    <input type="text" name="title" required>
-  </div>
-  <div>
-    <label>Awarding Body</label>
-    <input type="text" name="awardingBody" required>
-  </div>
-  <div>
-    <label>Official URL</label>
-    <input type="url" name="officialUrl" required>
-  </div>
-  <div>
-    <label>Completion Date</label>
-    <input type="date" name="completionDate" required>
-  </div>
-  <button type="submit">Add Licence</button>
-</form>
-
-<hr>
-
-<h2>Add Course</h2>
-<form action="/profile/courses" method="POST">
-  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <div>
-    <label>Course Title</label>
-    <input type="text" name="title" required>
-  </div>
-  <div>
-    <label>Provider</label>
-    <input type="text" name="provider" required>
-  </div>
-  <div>
-    <label>Official URL</label>
-    <input type="url" name="officialUrl" required>
-  </div>
-  <div>
-    <label>Completion Date</label>
-    <input type="date" name="completionDate" required>
-  </div>
-  <button type="submit">Add Course</button>
-</form>
-
-<hr>
-
-<h2>Add Employment</h2>
-<form action="/profile/employment" method="POST">
-  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <div>
-    <label>Company Name</label>
-    <input type="text" name="companyName" required>
-  </div>
-  <div>
-    <label>Job Title</label>
-    <input type="text" name="jobTitle" required>
-  </div>
-  <div>
-    <label>Start Date</label>
-    <input type="date" name="startDate" required>
-  </div>
-  <div>
-    <label>End Date</label>
-    <input type="date" name="endDate">
-  </div>
-  <div>
-    <label>Description</label>
-    <textarea name="description" rows="4"></textarea>
-  </div>
-  <button type="submit">Add Employment</button>
-</form>
-
-<p><a href="/profile">Back to Profile</a></p>
+    <article class="profile-edit-card">
+      <div class="profile-edit-card-head">
+        <h2>Add Employment</h2>
+      </div>
+      <form action="/profile/employment" method="POST" class="profile-edit-form profile-edit-two-col">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div>
+          <label for="employmentCompany">Company Name</label>
+          <input type="text" id="employmentCompany" name="companyName" required>
+        </div>
+        <div>
+          <label for="employmentJobTitle">Job Title</label>
+          <input type="text" id="employmentJobTitle" name="jobTitle" required>
+        </div>
+        <div>
+          <label for="employmentStartDate">Start Date</label>
+          <input type="date" id="employmentStartDate" name="startDate" required>
+        </div>
+        <div>
+          <label for="employmentEndDate">End Date</label>
+          <input type="date" id="employmentEndDate" name="endDate">
+        </div>
+        <div class="profile-edit-full-width">
+          <label for="employmentDescription">Description</label>
+          <textarea id="employmentDescription" name="description" rows="4"></textarea>
+        </div>
+        <button type="submit" class="profile-edit-full-btn">Add Employment</button>
+      </form>
+    </article>
+  </section>
+</div>
