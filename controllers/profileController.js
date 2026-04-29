@@ -15,6 +15,27 @@ const getOrCreateProfile = async (userId) => {
   return profile;
 };
 
+/**
+ * Returns a completion object with individual item flags and an overall percentage.
+ * Used to display "Profile Completion Status" as required by the spec.
+ */
+const getProfileCompletion = (profile, degrees, certifications, licences, courses, employmentHistory) => {
+  const items = [
+    { label: "Profile photo",       done: !!profile.profileImage },
+    { label: "Bio",                 done: !!profile.bio },
+    { label: "LinkedIn URL",        done: !!profile.linkedinUrl },
+    { label: "Programme",           done: !!profile.programme },
+    { label: "Graduation year",     done: !!profile.graduationYear },
+    { label: "At least one degree", done: degrees.length > 0 },
+    { label: "Employment history",  done: employmentHistory.length > 0 },
+  ];
+
+  const completed = items.filter((i) => i.done).length;
+  const percentage = Math.round((completed / items.length) * 100);
+
+  return { items, completed, total: items.length, percentage };
+};
+
 const getProfilePage = async (req, res, next) => {
   try {
     const profile = await getOrCreateProfile(req.session.user.id);
@@ -27,6 +48,8 @@ const getProfilePage = async (req, res, next) => {
       Employment.find({ profileId: profile._id }).sort({ startDate: -1 }),
     ]);
 
+    const completion = getProfileCompletion(profile, degrees, certifications, licences, courses, employmentHistory);
+
     res.render("profile/view", {
       title: "My Profile",
       profile,
@@ -35,6 +58,7 @@ const getProfilePage = async (req, res, next) => {
       licences,
       courses,
       employmentHistory,
+      completion,
     });
   } catch (error) {
     next(error);

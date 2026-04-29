@@ -10,10 +10,13 @@ const profileRoutes = require("./routes/web/profileRoutes");
 const biddingRoutes = require("./routes/web/biddingRoutes");
 const dashboardRoutes = require("./routes/web/dashboardRoutes");
 const developerRoutes = require("./routes/web/developerRoutes");
+const adminRoutes = require("./routes/web/adminRoutes");
 const publicApiRoutes = require("./routes/api/publicApiRoutes");
+const analyticsRoutes = require("./routes/api/analyticsRoutes");
 const csrf = require("csurf");
 const cors = require("cors");
 const errorHandler = require("./middlewares/errorMiddleware");
+
 
 const sessionMiddleware = require("./config/session");
 const setupSwagger = require("./config/swagger");
@@ -84,13 +87,8 @@ app.use("/", authRoutes);
 app.use("/", profileRoutes);
 app.use("/", biddingRoutes);
 app.use("/", developerRoutes);
-
-// Temporary home route
-app.get("/", (req, res) => {
-  res.render("dashboard/index", {
-    title: "Alumni Influencer Platform"
-  });
-});
+app.use("/", adminRoutes);
+app.use("/api/v1/analytics", analyticsRoutes);
 
 setupSwagger(app);
 

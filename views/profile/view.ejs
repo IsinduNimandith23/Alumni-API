@@ -1,4 +1,28 @@
 <div class="profile-page">
+
+  <section class="profile-completion-card">
+    <div class="completion-header">
+      <h2>Profile Completion</h2>
+      <span class="completion-badge <%= completion.percentage === 100 ? 'badge-complete' : 'badge-incomplete' %>">
+        <%= completion.percentage %>%
+      </span>
+    </div>
+    <div class="completion-bar-wrap">
+      <div class="completion-bar" style="width: <%= completion.percentage %>%"></div>
+    </div>
+    <ul class="completion-checklist">
+      <% completion.items.forEach(item => { %>
+        <li class="completion-item <%= item.done ? 'done' : 'missing' %>">
+          <span class="completion-icon"><%= item.done ? '✓' : '○' %></span>
+          <%= item.label %>
+        </li>
+      <% }) %>
+    </ul>
+    <% if (completion.percentage < 100) { %>
+      <a href="/profile/edit" class="completion-cta">Complete your profile →</a>
+    <% } %>
+  </section>
+
   <section class="profile-hero">
     <div class="profile-hero-content">
       <h1>My Profile</h1>

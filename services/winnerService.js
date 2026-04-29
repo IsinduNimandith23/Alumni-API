@@ -1,6 +1,8 @@
 const Bid = require("../models/Bid");
 const Profile = require("../models/Profile");
+const User = require("../models/User");
 const { getTomorrowDateOnly, getMonthKey } = require("../utils/date");
+const { sendBidWonEmail, sendBidLostEmail } = require("./emailService");
 
 const activateWinnerForDate = async (targetDate) => {
   const dateOnly = new Date(targetDate);
@@ -45,6 +47,23 @@ const activateWinnerForDate = async (targetDate) => {
   winnerProfile.isFeaturedToday = true;
 
   await winnerProfile.save();
+
+  // Send outcome emails — fire-and-forget so a mail failure never breaks winner selection
+  const dateLabel = dateOnly.toISOString().split("T")[0];
+  const losingBids = bids.slice(1);
+
+  const winnerUser = await User.findById(winningBid.userId).lean();
+  if (winnerUser) {
+    sendBidWonEmail(winnerUser.email, winnerUser.fullName, dateLabel).catch(() => {});
+  }
+
+  if (losingBids.length) {
+    const loserIds = losingBids.map((b) => b.userId);
+    const loserUsers = await User.find({ _id: { $in: loserIds } }).lean();
+    loserUsers.forEach((u) => {
+      sendBidLostEmail(u.email, u.fullName, dateLabel).catch(() => {});
+    });
+  }
 
   return {
     success: true,

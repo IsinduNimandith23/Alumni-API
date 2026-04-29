@@ -26,7 +26,40 @@ const runWinnerSelectionNow = async (req, res, next) => {
   }
 };
 
+const getAnalyticsPage = async (req, res, next) => {
+  try {
+    res.render("dashboard/analytics", {
+      title: "Analytics Dashboard"
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getChartsPage = async (req, res, next) => {
+  try {
+    res.render("dashboard/charts", {
+      title: "Charts Dashboard"
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getAlumniPage = async (req, res, next) => {
+  try {
+    res.render("dashboard/alumni", {
+      title: "Alumni Directory"
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getHomePage,
   runWinnerSelectionNow,
+  getAnalyticsPage,
+  getChartsPage,
+  getAlumniPage
 };

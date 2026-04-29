@@ -1,0 +1,42 @@
+<div class="dashboard-page">
+  <section class="dashboard-header">
+    <h1>Alumni Insights</h1>
+    <p>Browse alumni profiles and professional details.</p>
+  </section>
+
+  <section id="alumniList" class="alumni-grid"></section>
+</div>
+
+<script>
+  async function loadAlumni() {
+    const response = await fetch("/api/v1/analytics/alumni-list");
+    const result = await response.json();
+    const alumniList = document.getElementById("alumniList");
+
+    if (!result.success) {
+      alumniList.innerHTML = "<p>Failed to load alumni.</p>";
+      return;
+    }
+
+    if (!result.data.length) {
+      alumniList.innerHTML = "<p>No alumni found.</p>";
+      return;
+    }
+
+    alumniList.innerHTML = result.data.map(profile => `
+      <div class="alumni-card">
+        <div class="alumni-card-body">
+          <h3>${profile.userId?.fullName || "Unknown User"}</h3>
+          <p>${profile.bio || "No bio available."}</p>
+          ${
+            profile.linkedinUrl
+              ? `<p><a href="${profile.linkedinUrl}" target="_blank" rel="noopener noreferrer">LinkedIn Profile</a></p>`
+              : ""
+          }
+        </div>
+      </div>
+    `).join("");
+  }
+
+  loadAlumni();
+</script>

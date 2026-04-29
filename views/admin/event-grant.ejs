@@ -1,0 +1,52 @@
+<div class="admin-page">
+  <h1>Grant University Event Appearance</h1>
+  <p class="admin-desc">
+    Alumni who attend a university event may be granted a 4th bid slot for the current month.
+    Use this page to grant or revoke that extra slot.
+  </p>
+
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Monthly appearances</th>
+        <th>4th slot</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (alumni.length === 0) { %>
+        <tr><td colspan="5" class="empty-state">No alumni registered yet.</td></tr>
+      <% } %>
+      <% alumni.forEach(alumnus => { %>
+        <% const profile = alumnus.profile; %>
+        <tr>
+          <td><%= alumnus.fullName %></td>
+          <td><%= alumnus.email %></td>
+          <td><%= profile ? (profile.appearanceCountMonth || 0) : 0 %> / <%= (profile && profile.extraAppearanceGranted) ? 4 : 3 %></td>
+          <td>
+            <% if (profile && profile.extraAppearanceGranted) { %>
+              <span class="badge-granted">Granted</span>
+            <% } else { %>
+              <span class="badge-not-granted">Not granted</span>
+            <% } %>
+          </td>
+          <td>
+            <% if (profile && profile.extraAppearanceGranted) { %>
+              <form action="/admin/event-grant/<%= alumnus._id %>/revoke" method="POST" style="display:inline">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn-revoke">Revoke</button>
+              </form>
+            <% } else { %>
+              <form action="/admin/event-grant/<%= alumnus._id %>/grant" method="POST" style="display:inline">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn-grant">Grant</button>
+              </form>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

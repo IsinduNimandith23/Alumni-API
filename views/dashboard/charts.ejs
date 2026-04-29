@@ -1,0 +1,105 @@
+<div class="dashboard-page">
+  <section class="dashboard-header">
+    <h1>Analytics Charts</h1>
+    <p>Visual insights from alumni employment and certification data.</p>
+  </section>
+
+  <section class="charts-grid">
+    <div class="chart-card">
+      <h3>Top Job Titles</h3>
+      <canvas id="jobTitlesChart"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <h3>Top Employers</h3>
+      <canvas id="employersChart"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <h3>Top Certifications</h3>
+      <canvas id="certificationsChart"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <h3>Certification Providers</h3>
+      <canvas id="providersChart"></canvas>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  async function fetchAnalytics(endpoint) {
+    const response = await fetch(`/api/v1/analytics/${endpoint}`);
+    const result = await response.json();
+    return result.data || [];
+  }
+
+  function makeBarChart(canvasId, labels, values, label) {
+    const ctx = document.getElementById(canvasId).getContext("2d");
+
+    new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [{
+          label,
+          data: values,
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            display: true
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true
+          }
+        }
+      }
+    });
+  }
+
+  async function loadCharts() {
+    const [jobTitles, employers, certifications, providers] = await Promise.all([
+      fetchAnalytics("top-job-titles"),
+      fetchAnalytics("top-employers"),
+      fetchAnalytics("top-certifications"),
+      fetchAnalytics("top-certification-providers")
+    ]);
+
+    makeBarChart(
+      "jobTitlesChart",
+      jobTitles.map(item => item._id),
+      jobTitles.map(item => item.count),
+      "Job Titles"
+    );
+
+    makeBarChart(
+      "employersChart",
+      employers.map(item => item._id),
+      employers.map(item => item.count),
+      "Employers"
+    );
+
+    makeBarChart(
+      "certificationsChart",
+      certifications.map(item => item._id),
+      certifications.map(item => item.count),
+      "Certifications"
+    );
+
+    makeBarChart(
+      "providersChart",
+      providers.map(item => item._id),
+      providers.map(item => item.count),
+      "Providers"
+    );
+  }
+
+  loadCharts();
+</script>

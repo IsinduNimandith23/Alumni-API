@@ -39,6 +39,15 @@ const profileSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    programme: {
+      type: String,
+      trim: true,
+      default: ""
+    },
+    graduationYear: {
+      type: Number,
+      default: null
+    },
   },
   { timestamps: true }
 );
