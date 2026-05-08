@@ -1,2 +1,5 @@
 <h1>500</h1>
 <p>Something went wrong.</p>
+<% if (locals.errorMessage) { %>
+  <pre style="margin-top:1rem;padding:1rem;background:#fee2e2;border-radius:6px;font-size:.85rem;white-space:pre-wrap"><%= errorMessage %></pre>
+<% } %>

@@ -6,9 +6,10 @@ const { requireAuth } = require("../../middlewares/authMiddleware");
 
 router.get("/", dashboardController.getHomePage);
 
-router.get("/analytics", requireAuth, dashboardController.getAnalyticsPage);
+router.get("/dashboard", requireAuth, dashboardController.getAnalyticsPage);
 router.get("/charts", requireAuth, dashboardController.getChartsPage);
 router.get("/alumni", requireAuth, dashboardController.getAlumniPage);
+router.get("/dashboard/export-csv", requireAuth, dashboardController.exportAlumniCsv);
 
 // temporary dev/testing route
 router.post("/run-winner-selection", requireAuth, dashboardController.runWinnerSelectionNow);

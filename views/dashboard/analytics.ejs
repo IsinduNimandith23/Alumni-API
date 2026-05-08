@@ -1,80 +1,144 @@
 <div class="dashboard-page">
+
   <section class="dashboard-header">
-    <h1>University Analytics Dashboard</h1>
-    <p>View alumni trends, career outcomes, and professional development insights.</p>
-  </section>
-
-  <section class="dashboard-filters">
-    <form id="filtersForm">
-      <div>
-        <label for="programme">Programme</label>
-        <input type="text" id="programme" name="programme">
-      </div>
-
-      <div>
-        <label for="graduationYear">Graduation Year</label>
-        <input type="number" id="graduationYear" name="graduationYear">
-      </div>
-
-      <div>
-        <label for="industrySector">Industry Sector</label>
-        <input type="text" id="industrySector" name="industrySector">
-      </div>
-
-      <button type="submit">Apply Filters</button>
-    </form>
-  </section>
-
-  <section class="dashboard-stats">
-    <div class="stat-card">
-      <h3>Total Alumni</h3>
-      <p id="totalAlumni">0</p>
+    <div>
+      <p class="dashboard-kicker">University Analytics</p>
+      <h1>Dashboard</h1>
+      <p class="dashboard-subtitle">Real-time alumni data powering curriculum development and strategic planning.</p>
     </div>
-
-    <div class="stat-card">
-      <h3>Total Certifications</h3>
-      <p id="totalCertifications">0</p>
-    </div>
-
-    <div class="stat-card">
-      <h3>Total Employment Records</h3>
-      <p id="totalEmploymentRecords">0</p>
-    </div>
-
-    <div class="stat-card">
-      <h3>Featured Alumni</h3>
-      <p id="featuredAlumni">0</p>
+    <div class="dashboard-header-actions">
+      <a href="/charts" class="btn-primary">View Charts</a>
+      <a href="/alumni" class="btn-secondary">Alumni Directory</a>
     </div>
   </section>
+
+  <%/* ── Stat Cards ─────────────────────────────────────── */%>
+  <section class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon-wrap stat-blue">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-5.197-3.787M9 20H4v-2a4 4 0 015.197-3.787M15 11a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      </div>
+      <div>
+        <p class="stat-value"><%= overview.totalAlumni %></p>
+        <p class="stat-label">Total Alumni</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon-wrap stat-green">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+      </div>
+      <div>
+        <p class="stat-value"><%= overview.totalCertifications %></p>
+        <p class="stat-label">Certifications</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon-wrap stat-purple">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+      </div>
+      <div>
+        <p class="stat-value"><%= overview.totalEmploymentRecords %></p>
+        <p class="stat-label">Employment Records</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon-wrap stat-amber">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+      </div>
+      <div>
+        <p class="stat-value"><%= overview.featuredAlumni %></p>
+        <p class="stat-label">Featured Today</p>
+      </div>
+    </div>
+  </section>
+
+  <%/* ── Navigation Tiles ────────────────────────────────── */%>
+  <section class="dashboard-nav-tiles">
+    <a href="/charts" class="dashboard-nav-tile">
+      <h3>Charts &amp; Visualizations</h3>
+      <p>Skills gap, employment trends, industry sectors, certification growth &amp; more — all filterable.</p>
+      <span class="tile-arrow">View Charts &rarr;</span>
+    </a>
+
+    <a href="/alumni" class="dashboard-nav-tile">
+      <h3>Alumni Directory</h3>
+      <p>Browse and filter profiles by programme, graduation year, and industry sector.</p>
+      <span class="tile-arrow">Browse Alumni &rarr;</span>
+    </a>
+
+    <a href="/dashboard/export-csv" class="dashboard-nav-tile">
+      <h3>Export Data</h3>
+      <p>Download the full alumni dataset as a CSV file for offline analysis.</p>
+      <span class="tile-arrow">Download CSV &rarr;</span>
+    </a>
+  </section>
+
+  <%/* ── Key Insights ─────────────────────────────────────── */%>
+  <section class="insights-grid">
+
+    <div class="insight-card">
+      <div class="insight-head">
+        <h3>Top Job Titles</h3>
+        <a href="/charts" class="insight-link">Full chart &rarr;</a>
+      </div>
+      <% if (topJobTitles.length) { %>
+        <ol class="insight-list">
+          <% topJobTitles.slice(0, 5).forEach((item, i) => { %>
+            <li class="insight-item">
+              <span class="insight-rank"><%= i + 1 %></span>
+              <span class="insight-name"><%= item._id || "Unknown" %></span>
+              <span class="insight-count"><%= item.count %></span>
+            </li>
+          <% }) %>
+        </ol>
+      <% } else { %>
+        <p class="empty-state">No employment data yet.</p>
+      <% } %>
+    </div>
+
+    <div class="insight-card">
+      <div class="insight-head">
+        <h3>Top Certifications</h3>
+        <a href="/charts" class="insight-link">Full chart &rarr;</a>
+      </div>
+      <% if (topCertifications.length) { %>
+        <ol class="insight-list">
+          <% topCertifications.slice(0, 5).forEach((item, i) => { %>
+            <li class="insight-item">
+              <span class="insight-rank"><%= i + 1 %></span>
+              <span class="insight-name"><%= item._id || "Unknown" %></span>
+              <span class="insight-count"><%= item.count %></span>
+            </li>
+          <% }) %>
+        </ol>
+      <% } else { %>
+        <p class="empty-state">No certification data yet.</p>
+      <% } %>
+    </div>
+
+    <div class="insight-card">
+      <div class="insight-head">
+        <h3>Industry Sectors</h3>
+        <a href="/charts" class="insight-link">Full chart &rarr;</a>
+      </div>
+      <% if (topSectors.length) { %>
+        <ol class="insight-list">
+          <% topSectors.slice(0, 5).forEach((item, i) => { %>
+            <li class="insight-item">
+              <span class="insight-rank"><%= i + 1 %></span>
+              <span class="insight-name"><%= item._id || "Unknown" %></span>
+              <span class="insight-count"><%= item.count %></span>
+            </li>
+          <% }) %>
+        </ol>
+      <% } else { %>
+        <p class="empty-state">No sector data yet.</p>
+      <% } %>
+    </div>
+
+  </section>
+
 </div>
-
-<script>
-  async function loadOverview() {
-    const programme = document.getElementById("programme").value;
-    const graduationYear = document.getElementById("graduationYear").value;
-    const industrySector = document.getElementById("industrySector").value;
-
-    const params = new URLSearchParams({
-      programme,
-      graduationYear,
-      industrySector
-    });
-
-    const response = await fetch(`/api/v1/analytics/overview?${params.toString()}`);
-    const result = await response.json();
-
-    if (!result.success) return;
-
-    document.getElementById("totalAlumni").textContent = result.data.totalAlumni;
-    document.getElementById("totalCertifications").textContent = result.data.totalCertifications;
-    document.getElementById("totalEmploymentRecords").textContent = result.data.totalEmploymentRecords;
-    document.getElementById("featuredAlumni").textContent = result.data.featuredAlumni;
-  }
-
-  document.getElementById("filtersForm").addEventListener("submit", function (e) {
-    e.preventDefault();
-    loadOverview();
-  });
-
-  loadOverview();
-</script>

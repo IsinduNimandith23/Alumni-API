@@ -33,15 +33,30 @@ const createApiKey = async (req, res, next) => {
       });
     }
 
+    const VALID_SCOPES = ["read:alumni_of_day", "read:alumni", "read:analytics", "read:donations"];
+    const rawScopes = Array.isArray(req.body.scopes) ? req.body.scopes : [req.body.scopes].filter(Boolean);
+    const scopes = rawScopes.filter((s) => VALID_SCOPES.includes(s));
+
+    if (!scopes.length) {
+      const apiKeys = await ApiKey.find({ userId: req.session.user.id }).sort({ createdAt: -1 });
+      return res.status(400).render("developer/api-keys", {
+        title: "Manage API Keys",
+        apiKeys,
+        generatedKey: null,
+        errors: [{ msg: "Select at least one permission scope" }],
+        oldInput: req.body,
+      });
+    }
+
     const rawKey = generateApiKey();
     const keyHash = hashToken(rawKey);
 
-    const apiKey = await ApiKey.create({
+    await ApiKey.create({
       userId: req.session.user.id,
       name,
       keyHash,
       keyPrefix: rawKey.slice(0, 12),
-      scopes: ["featured:read"],
+      scopes,
       isRevoked: false,
     });
 

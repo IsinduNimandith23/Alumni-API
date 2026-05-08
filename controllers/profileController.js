@@ -65,13 +65,26 @@ const getProfilePage = async (req, res, next) => {
   }
 };
 
+const getEditProfileLocals = async (req) => {
+  const profile = await getOrCreateProfile(req.session.user.id);
+
+  const [degrees, certifications, licences, courses, employmentHistory] = await Promise.all([
+    Degree.find({ profileId: profile._id }).sort({ completionDate: -1 }),
+    Certification.find({ profileId: profile._id }).sort({ completionDate: -1 }),
+    Licence.find({ profileId: profile._id }).sort({ completionDate: -1 }),
+    Course.find({ profileId: profile._id }).sort({ completionDate: -1 }),
+    Employment.find({ profileId: profile._id }).sort({ startDate: -1 }),
+  ]);
+
+  return { title: "Edit Profile", profile, degrees, certifications, licences, courses, employmentHistory };
+};
+
 const getEditProfilePage = async (req, res, next) => {
   try {
-    const profile = await getOrCreateProfile(req.session.user.id);
+    const locals = await getEditProfileLocals(req);
 
     res.render("profile/edit", {
-      title: "Edit Profile",
-      profile,
+      ...locals,
       errors: [],
       oldInput: {},
     });
@@ -86,6 +99,8 @@ const updateProfile = async (req, res, next) => {
 
     profile.bio = req.body.bio || "";
     profile.linkedinUrl = req.body.linkedinUrl || "";
+    profile.programme = req.body.programme || "";
+    profile.graduationYear = req.body.graduationYear ? parseInt(req.body.graduationYear, 10) : null;
 
     await profile.save();
 
@@ -183,6 +198,8 @@ const addEmployment = async (req, res, next) => {
       startDate: req.body.startDate,
       endDate: req.body.endDate || null,
       description: req.body.description || "",
+      industrySector: req.body.industrySector || "",
+      location: req.body.location || "",
     });
 
     req.flash("success_msg", "Employment history added successfully");
@@ -443,6 +460,8 @@ const updateEmployment = async (req, res, next) => {
     item.startDate = req.body.startDate;
     item.endDate = req.body.endDate || null;
     item.description = req.body.description || "";
+    item.industrySector = req.body.industrySector || "";
+    item.location = req.body.location || "";
 
     await item.save();
 
@@ -480,15 +499,16 @@ const deleteEmployment = async (req, res, next) => {
 
 const uploadProfileImage = async (req, res, next) => {
   try {
-    const profile = await getOrCreateProfile(req.session.user.id);
-
     if (!req.file) {
       req.flash("error_msg", "Please choose an image to upload");
       return res.redirect("/profile/edit");
     }
 
-    profile.profileImage = `/uploads/${req.file.filename}`;
-    await profile.save();
+    await Profile.findOneAndUpdate(
+      { userId: req.session.user.id },
+      { $set: { profileImage: `/uploads/${req.file.filename}` } },
+      { upsert: true }
+    );
 
     req.flash("success_msg", "Profile image uploaded successfully");
     res.redirect("/profile");
@@ -500,6 +520,7 @@ const uploadProfileImage = async (req, res, next) => {
 module.exports = {
   getProfilePage,
   getEditProfilePage,
+  getEditProfileLocals,
   updateProfile,
   uploadProfileImage,
 

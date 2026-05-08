@@ -11,6 +11,13 @@ const profileValidation = [
     .optional({ values: "falsy" })
     .isURL()
     .withMessage("Enter a valid LinkedIn URL"),
+
+  body("programme").optional().trim(),
+
+  body("graduationYear")
+    .optional({ values: "falsy" })
+    .isInt({ min: 1900, max: new Date().getFullYear() })
+    .withMessage("Enter a valid graduation year"),
 ];
 
 const degreeValidation = [

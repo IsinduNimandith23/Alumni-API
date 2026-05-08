@@ -1,42 +1,111 @@
 <div class="dashboard-page">
   <section class="dashboard-header">
-    <h1>Alumni Insights</h1>
-    <p>Browse alumni profiles and professional details.</p>
+    <h1>Alumni Directory</h1>
+    <p>Browse and filter alumni profiles by programme, graduation year, or industry sector.</p>
   </section>
 
-  <section id="alumniList" class="alumni-grid"></section>
+  <section class="chart-filters">
+    <form id="alumniFilterForm" method="GET" action="/alumni" class="filter-bar">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+      <select name="programme" id="filterProgramme" class="filter-select">
+        <option value="">All programmes</option>
+        <% filterOptions.programmes.forEach(p => { %>
+          <option value="<%= p %>" <%= filters.programme === p ? 'selected' : '' %>><%= p %></option>
+        <% }) %>
+      </select>
+
+      <select name="graduationYear" id="filterYear" class="filter-select">
+        <option value="">All graduation years</option>
+        <% filterOptions.graduationYears.forEach(y => { %>
+          <option value="<%= y %>" <%= filters.graduationYear == y ? 'selected' : '' %>><%= y %></option>
+        <% }) %>
+      </select>
+
+      <select name="industrySector" id="filterSector" class="filter-select">
+        <option value="">All industry sectors</option>
+        <% filterOptions.sectors.forEach(s => { %>
+          <option value="<%= s %>" <%= filters.industrySector === s ? 'selected' : '' %>><%= s %></option>
+        <% }) %>
+      </select>
+
+      <button type="submit" class="filter-submit-btn">Filter</button>
+      <a href="/alumni" class="filter-reset-btn">Reset</a>
+    </form>
+
+    <div class="chart-actions">
+      <button id="savePreset" class="export-btn" title="Save current filters as preset">Save Preset</button>
+      <button id="loadPreset" class="export-btn" title="Load saved filter preset">Load Preset</button>
+      <a href="/dashboard/export-csv<%= (filters.programme || filters.industrySector || filters.graduationYear) ? '?' + new URLSearchParams(filters).toString() : '' %>" class="export-btn">
+        Export CSV
+      </a>
+    </div>
+  </section>
+
+  <div id="presetMsg" style="display:none;margin:.5rem 0;font-size:.85rem;color:#4f46e5;"></div>
+
+  <p class="alumni-count"><%= alumni.length %> alumni found</p>
+
+  <% if (alumni.length === 0) { %>
+    <p class="empty-state">No alumni match the selected filters.</p>
+  <% } else { %>
+    <div class="alumni-grid">
+      <% alumni.forEach(profile => { %>
+        <div class="alumni-card">
+          <% if (profile.profileImage) { %>
+            <img src="<%= profile.profileImage %>" alt="Profile" class="alumni-card-img">
+          <% } else { %>
+            <div class="alumni-card-img alumni-card-img-placeholder">
+              <%= (profile.userId?.fullName || "?")[0].toUpperCase() %>
+            </div>
+          <% } %>
+          <div class="alumni-card-body">
+            <h3><%= profile.userId?.fullName || "Unknown" %></h3>
+            <% if (profile.programme) { %><p class="alumni-meta"><%= profile.programme %><% if (profile.graduationYear) { %> · <%= profile.graduationYear %><% } %></p><% } %>
+            <p class="alumni-bio"><%= profile.bio ? profile.bio.substring(0, 120) + (profile.bio.length > 120 ? '…' : '') : 'No bio available.' %></p>
+            <% if (profile.linkedinUrl) { %>
+              <a href="<%= profile.linkedinUrl %>" target="_blank" rel="noopener noreferrer" class="alumni-linkedin">LinkedIn →</a>
+            <% } %>
+          </div>
+          <% if (profile.isFeaturedToday) { %>
+            <span class="featured-badge">⭐ Alumni of the Day</span>
+          <% } %>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
 </div>
 
 <script>
-  async function loadAlumni() {
-    const response = await fetch("/api/v1/analytics/alumni-list");
-    const result = await response.json();
-    const alumniList = document.getElementById("alumniList");
+  // Filter preset — persisted in localStorage so selections survive navigation
+  const PRESET_KEY = "alumni_filter_preset";
+  const presetMsg  = document.getElementById("presetMsg");
 
-    if (!result.success) {
-      alumniList.innerHTML = "<p>Failed to load alumni.</p>";
+  document.getElementById("savePreset").addEventListener("click", () => {
+    const preset = {
+      programme:     document.getElementById("filterProgramme").value,
+      graduationYear: document.getElementById("filterYear").value,
+      industrySector: document.getElementById("filterSector").value,
+    };
+    localStorage.setItem(PRESET_KEY, JSON.stringify(preset));
+    presetMsg.textContent = "Preset saved.";
+    presetMsg.style.display = "block";
+    setTimeout(() => { presetMsg.style.display = "none"; }, 2000);
+  });
+
+  document.getElementById("loadPreset").addEventListener("click", () => {
+    const saved = localStorage.getItem(PRESET_KEY);
+    if (!saved) {
+      presetMsg.textContent = "No preset saved yet.";
+      presetMsg.style.display = "block";
+      setTimeout(() => { presetMsg.style.display = "none"; }, 2000);
       return;
     }
-
-    if (!result.data.length) {
-      alumniList.innerHTML = "<p>No alumni found.</p>";
-      return;
-    }
-
-    alumniList.innerHTML = result.data.map(profile => `
-      <div class="alumni-card">
-        <div class="alumni-card-body">
-          <h3>${profile.userId?.fullName || "Unknown User"}</h3>
-          <p>${profile.bio || "No bio available."}</p>
-          ${
-            profile.linkedinUrl
-              ? `<p><a href="${profile.linkedinUrl}" target="_blank" rel="noopener noreferrer">LinkedIn Profile</a></p>`
-              : ""
-          }
-        </div>
-      </div>
-    `).join("");
-  }
-
-  loadAlumni();
+    const preset = JSON.parse(saved);
+    document.getElementById("filterProgramme").value  = preset.programme      || "";
+    document.getElementById("filterYear").value       = preset.graduationYear  || "";
+    document.getElementById("filterSector").value     = preset.industrySector  || "";
+    presetMsg.textContent = "Preset loaded — click Filter to apply.";
+    presetMsg.style.display = "block";
+  });
 </script>

@@ -32,7 +32,28 @@
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <div>
         <label for="name">Key Name</label>
-        <input type="text" id="name" name="name" value="<%= oldInput?.name || '' %>" required>
+        <input type="text" id="name" name="name" value="<%= oldInput?.name || '' %>" required placeholder="e.g. University Dashboard">
+      </div>
+      <div class="scope-group">
+        <label>Permissions (select all that apply)</label>
+        <div class="scope-options">
+          <label class="scope-label">
+            <input type="checkbox" name="scopes" value="read:alumni_of_day" <%= (oldInput?.scopes || []).includes('read:alumni_of_day') ? 'checked' : '' %>>
+            <span><strong>read:alumni_of_day</strong> — Get today's featured alumnus (Mobile AR App)</span>
+          </label>
+          <label class="scope-label">
+            <input type="checkbox" name="scopes" value="read:alumni" <%= (oldInput?.scopes || []).includes('read:alumni') ? 'checked' : '' %>>
+            <span><strong>read:alumni</strong> — Browse all alumni profiles (Analytics Dashboard)</span>
+          </label>
+          <label class="scope-label">
+            <input type="checkbox" name="scopes" value="read:analytics" <%= (oldInput?.scopes || []).includes('read:analytics') ? 'checked' : '' %>>
+            <span><strong>read:analytics</strong> — Access analytics & chart data (Analytics Dashboard)</span>
+          </label>
+          <label class="scope-label">
+            <input type="checkbox" name="scopes" value="read:donations" <%= (oldInput?.scopes || []).includes('read:donations') ? 'checked' : '' %>>
+            <span><strong>read:donations</strong> — Access donation and fundraising data (Donation Portal)</span>
+          </label>
+        </div>
       </div>
       <button type="submit">Generate API Key</button>
     </form>
@@ -51,6 +72,9 @@
               <strong><%= key.name %></strong>
               <span>Prefix: <code><%= key.keyPrefix %></code></span>
               <span>Created: <%= new Date(key.createdAt).toDateString() %></span>
+              <div class="key-scopes">
+                <% key.scopes.forEach(s => { %><span class="scope-pill"><%= s %></span><% }) %>
+              </div>
             </div>
             <div class="api-keys-item-actions">
               <span class="api-keys-status <%= key.isRevoked ? 'revoked' : 'active' %>">

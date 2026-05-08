@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 
 const profileController = require("../../controllers/profileController");
+const { getEditProfileLocals } = require("../../controllers/profileController");
 const { requireAuth } = require("../../middlewares/authMiddleware");
 const handleValidationErrors = require("../../middlewares/validateMiddleware");
 const {
@@ -21,7 +22,7 @@ router.post(
   "/profile/edit",
   requireAuth,
   profileValidation,
-  handleValidationErrors("profile/edit", "Edit Profile"),
+  handleValidationErrors("profile/edit", getEditProfileLocals),
   profileController.updateProfile
 );
 
@@ -36,7 +37,7 @@ router.post(
   "/profile/degrees",
   requireAuth,
   degreeValidation,
-  handleValidationErrors("profile/edit", "Edit Profile"),
+  handleValidationErrors("profile/edit", getEditProfileLocals),
   profileController.addDegree
 );
 
@@ -44,7 +45,7 @@ router.post(
   "/profile/certifications",
   requireAuth,
   certificationValidation,
-  handleValidationErrors("profile/edit", "Edit Profile"),
+  handleValidationErrors("profile/edit", getEditProfileLocals),
   profileController.addCertification
 );
 
@@ -52,7 +53,7 @@ router.post(
   "/profile/licences",
   requireAuth,
   licenceValidation,
-  handleValidationErrors("profile/edit", "Edit Profile"),
+  handleValidationErrors("profile/edit", getEditProfileLocals),
   profileController.addLicence
 );
 
@@ -60,7 +61,7 @@ router.post(
   "/profile/courses",
   requireAuth,
   courseValidation,
-  handleValidationErrors("profile/edit", "Edit Profile"),
+  handleValidationErrors("profile/edit", getEditProfileLocals),
   profileController.addCourse
 );
 
@@ -68,7 +69,7 @@ router.post(
   "/profile/employment",
   requireAuth,
   employmentValidation,
-  handleValidationErrors("profile/edit", "Edit Profile"),
+  handleValidationErrors("profile/edit", getEditProfileLocals),
   profileController.addEmployment
 );
 

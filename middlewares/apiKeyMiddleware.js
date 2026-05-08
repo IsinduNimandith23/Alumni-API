@@ -2,6 +2,12 @@ const ApiKey = require("../models/ApiKey");
 const ApiUsageLog = require("../models/ApiUsageLog");
 const { hashToken } = require("../utils/token");
 
+/**
+ * Validates the Bearer token in the Authorization header.
+ * Raw keys are never stored — we hash the incoming token and compare against
+ * stored hashes, so even if the database is compromised, keys cannot be reused.
+ * Attaches the matching ApiKey document to req.apiKey for downstream middleware.
+ */
 const requireApiKey = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization || "";
@@ -26,6 +32,9 @@ const requireApiKey = async (req, res, next) => {
     req.apiKey = apiKey;
     req.apiKeyOwnerId = apiKey.userId;
 
+    // Log usage asynchronously after the response is sent so it never delays
+    // the API response. Errors in logging are caught silently to avoid
+    // cascading failures into the main request.
     res.on("finish", async () => {
       try {
         await ApiUsageLog.create({
@@ -51,6 +60,25 @@ const requireApiKey = async (req, res, next) => {
   }
 };
 
+/**
+ * Middleware factory that enforces a specific permission scope.
+ * Must be used AFTER requireApiKey (depends on req.apiKey being set).
+ * Returns a descriptive 403 if the key lacks the required scope — it does not
+ * degrade silently, so scope mismatches are immediately visible during testing.
+ */
+const requireScope = (scope) => (req, res, next) => {
+  if (!req.apiKey) {
+    return res.status(401).json({ message: "Authentication required" });
+  }
+  if (!req.apiKey.scopes.includes(scope)) {
+    return res.status(403).json({
+      message: `Forbidden: this API key does not have the '${scope}' permission`,
+    });
+  }
+  next();
+};
+
 module.exports = {
   requireApiKey,
+  requireScope,
 };

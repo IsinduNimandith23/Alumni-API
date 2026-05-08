@@ -1,6 +1,8 @@
 const { body } = require("express-validator");
 
-const allowedDomains = ["westminster.ac.uk", "my.westminster.ac.uk", "uwl.ac.uk"];
+const allowedDomains = (process.env.ALLOWED_EMAIL_DOMAINS || "westminster.ac.uk")
+  .split(",")
+  .map((d) => d.trim().toLowerCase());
 
 const registerValidation = [
   body("fullName")

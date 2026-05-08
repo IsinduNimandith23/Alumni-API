@@ -21,9 +21,12 @@ const apiKeySchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    // Scopes gate which endpoints a key can reach. Each client type gets only the
+    // scopes it needs so a compromised key cannot access other clients' endpoints.
     scopes: {
       type: [String],
-      default: ["featured:read"],
+      enum: ["read:alumni_of_day", "read:alumni", "read:analytics", "read:donations"],
+      default: ["read:alumni_of_day"],
     },
     isRevoked: {
       type: Boolean,

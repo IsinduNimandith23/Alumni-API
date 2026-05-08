@@ -1,105 +1,281 @@
 <div class="dashboard-page">
   <section class="dashboard-header">
-    <h1>Analytics Charts</h1>
-    <p>Visual insights from alumni employment and certification data.</p>
+    <div>
+      <p class="dashboard-kicker">Analytics Charts</p>
+      <h1>Alumni Insights</h1>
+      <p class="dashboard-subtitle">Live data from alumni employment, certifications, and career development.</p>
+    </div>
+    <a href="/dashboard" class="btn-secondary">Back to Dashboard</a>
   </section>
 
-  <section class="charts-grid">
-    <div class="chart-card">
-      <h3>Top Job Titles</h3>
+  <section class="chart-filters">
+    <form id="chartFilterForm" method="GET" action="/charts" class="filter-bar">
+      <select name="programme" id="filterProgramme" class="filter-select">
+        <option value="">All programmes</option>
+        <% programmes.forEach(p => { %>
+          <option value="<%= p %>" <%= activeFilters.programme === p ? 'selected' : '' %>><%= p %></option>
+        <% }) %>
+      </select>
+
+      <select name="graduationYear" id="filterYear" class="filter-select">
+        <option value="">All graduation years</option>
+        <% years.forEach(y => { %>
+          <option value="<%= y %>" <%= activeFilters.graduationYear == y ? 'selected' : '' %>><%= y %></option>
+        <% }) %>
+      </select>
+
+      <button type="submit" class="filter-submit-btn">Apply Filters</button>
+      <a href="/charts" class="filter-reset-btn">Reset</a>
+    </form>
+
+    <div class="chart-actions">
+      <button id="savePreset" class="export-btn" title="Save current filters as preset">Save Preset</button>
+      <button id="loadPreset" class="export-btn" title="Load saved filter preset">Load Preset</button>
+      <a href="/dashboard/export-csv<%= activeFilters.programme || activeFilters.graduationYear ? '?' + new URLSearchParams(activeFilters).toString() : '' %>" class="export-btn">Export CSV</a>
+      <button id="printCharts" class="export-btn">Save as PDF</button>
+    </div>
+  </section>
+
+  <div id="presetMsg" style="display:none;margin:.5rem 0;font-size:.85rem;color:#4f46e5;"></div>
+
+  <% if (activeFilters.programme || activeFilters.graduationYear) { %>
+    <p class="filter-active-label">
+      Showing data for
+      <% if (activeFilters.programme) { %><strong><%= activeFilters.programme %></strong><% } %>
+      <% if (activeFilters.programme && activeFilters.graduationYear) { %> &middot; <% } %>
+      <% if (activeFilters.graduationYear) { %>class of <strong><%= activeFilters.graduationYear %></strong><% } %>
+    </p>
+  <% } %>
+
+  <div class="charts-grid">
+
+    <!-- 1. Bar — Top Job Titles -->
+    <div class="chart-card chart-card-wide">
+      <h3>Most Common Job Titles</h3>
       <canvas id="jobTitlesChart"></canvas>
     </div>
 
-    <div class="chart-card">
+    <!-- 2. Horizontal Bar — Top Employers -->
+    <div class="chart-card chart-card-wide">
       <h3>Top Employers</h3>
       <canvas id="employersChart"></canvas>
     </div>
 
+    <!-- 3. Pie — Industry Sectors -->
     <div class="chart-card">
-      <h3>Top Certifications</h3>
-      <canvas id="certificationsChart"></canvas>
+      <h3>Employment by Industry Sector</h3>
+      <canvas id="sectorsChart"></canvas>
     </div>
 
+    <!-- 4. Doughnut — Certification Providers -->
     <div class="chart-card">
-      <h3>Certification Providers</h3>
+      <h3>Top Certification Providers</h3>
       <canvas id="providersChart"></canvas>
     </div>
-  </section>
+
+    <!-- 5. Line — Certification Trends -->
+    <div class="chart-card chart-card-wide">
+      <h3>Certification Completion Trends</h3>
+      <canvas id="trendsChart"></canvas>
+    </div>
+
+    <!-- 6. Bar — Geographic Distribution -->
+    <div class="chart-card chart-card-wide">
+      <h3>Geographic Distribution of Alumni</h3>
+      <canvas id="geoChart"></canvas>
+    </div>
+
+    <!-- 7. Radar — Curriculum Skills Gap (Top 8) -->
+    <div class="chart-card">
+      <h3>Curriculum Skills Gap</h3>
+      <p class="chart-subtitle">Skills alumni acquired post-graduation</p>
+      <canvas id="skillsGapChart"></canvas>
+    </div>
+
+    <!-- 8. Doughnut — Top Certifications -->
+    <div class="chart-card">
+      <h3>Top Certifications</h3>
+      <canvas id="certsChart"></canvas>
+    </div>
+
+  </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
 <script>
-  async function fetchAnalytics(endpoint) {
-    const response = await fetch(`/api/v1/analytics/${endpoint}`);
-    const result = await response.json();
-    return result.data || [];
+  const RAW = <%- chartData %>;
+
+  const PALETTE = [
+    "#4f46e5","#7c3aed","#0ea5e9","#10b981","#f59e0b",
+    "#ef4444","#ec4899","#14b8a6","#8b5cf6","#f97316",
+    "#06b6d4","#84cc16","#6366f1","#d946ef","#fb923c"
+  ];
+  const DANGER_PALETTE = ["#dc2626","#ea580c","#d97706","#ca8a04","#65a30d",
+    "#16a34a","#0d9488","#0284c7","#4f46e5","#7c3aed"];
+
+  function labels(arr) { return arr.map(i => i._id || "Unknown"); }
+  function counts(arr) { return arr.map(i => i.count); }
+  function colors(n) { return PALETTE.slice(0, n); }
+
+  const charts = {};
+  function buildChart(id, config) {
+    const ctx = document.getElementById(id);
+    if (!ctx) return;
+    if (charts[id]) charts[id].destroy();
+    charts[id] = new Chart(ctx, config);
   }
 
-  function makeBarChart(canvasId, labels, values, label) {
-    const ctx = document.getElementById(canvasId).getContext("2d");
+  const d = RAW;
 
-    new Chart(ctx, {
-      type: "bar",
-      data: {
-        labels,
-        datasets: [{
-          label,
-          data: values,
-          borderWidth: 1
-        }]
-      },
-      options: {
-        responsive: true,
-        plugins: {
-          legend: {
-            display: true
-          }
-        },
-        scales: {
-          y: {
-            beginAtZero: true
-          }
-        }
+  // 1. Bar — Job Titles
+  buildChart("jobTitlesChart", {
+    type: "bar",
+    data: {
+      labels: labels(d.jobTitles),
+      datasets: [{ label: "Alumni count", data: counts(d.jobTitles),
+        backgroundColor: colors(d.jobTitles.length), borderRadius: 4 }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false }, tooltip: { mode: "index" } },
+      scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+    }
+  });
+
+  // 2. Horizontal Bar — Employers
+  buildChart("employersChart", {
+    type: "bar",
+    data: {
+      labels: labels(d.employers),
+      datasets: [{ label: "Alumni count", data: counts(d.employers),
+        backgroundColor: "#4f46e5", borderRadius: 4 }]
+    },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { x: { beginAtZero: true } }
+    }
+  });
+
+  // 3. Pie — Industry Sectors
+  buildChart("sectorsChart", {
+    type: "pie",
+    data: {
+      labels: labels(d.sectors),
+      datasets: [{ data: counts(d.sectors), backgroundColor: colors(d.sectors.length) }]
+    },
+    options: { responsive: true, plugins: { legend: { position: "right" } } }
+  });
+
+  // 4. Doughnut — Cert Providers
+  buildChart("providersChart", {
+    type: "doughnut",
+    data: {
+      labels: labels(d.providers),
+      datasets: [{ data: counts(d.providers), backgroundColor: colors(d.providers.length) }]
+    },
+    options: { responsive: true, plugins: { legend: { position: "right" } } }
+  });
+
+  // 5. Line — Certification Trends
+  buildChart("trendsChart", {
+    type: "line",
+    data: {
+      labels: d.trends.map(t => `${t._id.year}-${String(t._id.month).padStart(2,"0")}`),
+      datasets: [{
+        label: "Certifications completed",
+        data: d.trends.map(t => t.count),
+        fill: true,
+        backgroundColor: "rgba(79,70,229,0.15)",
+        borderColor: "#4f46e5",
+        tension: 0.4,
+        pointRadius: 4,
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { display: true } },
+      scales: { y: { beginAtZero: true } } }
+  });
+
+  // 6. Bar — Geographic Distribution
+  buildChart("geoChart", {
+    type: "bar",
+    data: {
+      labels: labels(d.geographic),
+      datasets: [{ label: "Alumni count", data: counts(d.geographic),
+        backgroundColor: "#10b981", borderRadius: 4 }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+
+  // 7. Radar — Skills Gap (top 8)
+  const top8 = d.skillsGap.slice(0, 8);
+  buildChart("skillsGapChart", {
+    type: "radar",
+    data: {
+      labels: labels(top8),
+      datasets: [{
+        label: "Alumni who acquired this skill",
+        data: counts(top8),
+        backgroundColor: "rgba(239,68,68,0.2)",
+        borderColor: "#ef4444",
+        pointBackgroundColor: "#ef4444",
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: true },
+        tooltip: { callbacks: {
+          label: ctx => ` ${ctx.raw} alumni — potential curriculum gap`
+        }}
       }
-    });
-  }
+    }
+  });
 
-  async function loadCharts() {
-    const [jobTitles, employers, certifications, providers] = await Promise.all([
-      fetchAnalytics("top-job-titles"),
-      fetchAnalytics("top-employers"),
-      fetchAnalytics("top-certifications"),
-      fetchAnalytics("top-certification-providers")
-    ]);
+  // 8. Doughnut — Top Certifications
+  buildChart("certsChart", {
+    type: "doughnut",
+    data: {
+      labels: labels(d.certifications),
+      datasets: [{ data: counts(d.certifications), backgroundColor: DANGER_PALETTE }]
+    },
+    options: { responsive: true, plugins: { legend: { position: "right" } } }
+  });
 
-    makeBarChart(
-      "jobTitlesChart",
-      jobTitles.map(item => item._id),
-      jobTitles.map(item => item.count),
-      "Job Titles"
-    );
+  document.getElementById("printCharts").addEventListener("click", () => window.print());
 
-    makeBarChart(
-      "employersChart",
-      employers.map(item => item._id),
-      employers.map(item => item.count),
-      "Employers"
-    );
+  // Filter preset — persisted in localStorage so the selection survives navigation
+  const PRESET_KEY = "charts_filter_preset";
+  const presetMsg  = document.getElementById("presetMsg");
 
-    makeBarChart(
-      "certificationsChart",
-      certifications.map(item => item._id),
-      certifications.map(item => item.count),
-      "Certifications"
-    );
+  document.getElementById("savePreset").addEventListener("click", () => {
+    const preset = {
+      programme: document.getElementById("filterProgramme").value,
+      graduationYear: document.getElementById("filterYear").value,
+    };
+    localStorage.setItem(PRESET_KEY, JSON.stringify(preset));
+    presetMsg.textContent = "Preset saved.";
+    presetMsg.style.display = "block";
+    setTimeout(() => { presetMsg.style.display = "none"; }, 2000);
+  });
 
-    makeBarChart(
-      "providersChart",
-      providers.map(item => item._id),
-      providers.map(item => item.count),
-      "Providers"
-    );
-  }
-
-  loadCharts();
+  document.getElementById("loadPreset").addEventListener("click", () => {
+    const saved = localStorage.getItem(PRESET_KEY);
+    if (!saved) {
+      presetMsg.textContent = "No preset saved yet.";
+      presetMsg.style.display = "block";
+      setTimeout(() => { presetMsg.style.display = "none"; }, 2000);
+      return;
+    }
+    const preset = JSON.parse(saved);
+    document.getElementById("filterProgramme").value  = preset.programme     || "";
+    document.getElementById("filterYear").value       = preset.graduationYear || "";
+    presetMsg.textContent = "Preset loaded — click Apply Filters to update charts.";
+    presetMsg.style.display = "block";
+  });
 </script>
