@@ -2,7 +2,24 @@ const transporter = require("../config/mailer");
 
 const FROM = process.env.MAIL_FROM || "no-reply@alumni-api.com";
 
+const isMailConfigured = () => {
+  const user = process.env.MAIL_USER;
+  const pass = process.env.MAIL_PASS;
+  return Boolean(user && pass && user !== "your_mail_user" && pass !== "your_mail_pass");
+};
+
+const logLinkToConsole = (label, to, url) => {
+  console.log("\n========== DEV EMAIL (SMTP not configured) ==========");
+  console.log(`${label} for: ${to}`);
+  console.log(`Link: ${url}`);
+  console.log("=====================================================\n");
+};
+
 const sendVerificationEmail = async (to, verifyUrl) => {
+  if (!isMailConfigured()) {
+    logLinkToConsole("Verification email", to, verifyUrl);
+    return;
+  }
   await transporter.sendMail({
     from: FROM,
     to,
@@ -19,6 +36,10 @@ const sendVerificationEmail = async (to, verifyUrl) => {
 };
 
 const sendPasswordResetEmail = async (to, resetUrl) => {
+  if (!isMailConfigured()) {
+    logLinkToConsole("Password reset email", to, resetUrl);
+    return;
+  }
   await transporter.sendMail({
     from: FROM,
     to,
